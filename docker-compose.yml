@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  moodle-db:
+    image: mariadb:10.11
+    container_name: moodle-mariadb
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - moodle_db_data:/var/lib/mysql
+    networks:
+      - moodle-net
+
+  moodle-app:
+    image: moodlehq/moodle-php-apache:8.1
+    container_name: moodle-app
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./moodle:/var/www/html
+      - ./moodledata:/var/www/moodledata
+    networks:
+      - moodle-net
+    depends_on:
+      - moodle-db
+
+networks:
+  moodle-net:
+    driver: bridge
+
+volumes:
+  moodle_db_data:

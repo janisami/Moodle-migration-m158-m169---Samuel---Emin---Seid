@@ -3,3 +3,4 @@ moodledata/
 *.sql
 *.tgz
 .env
+config.php.local
